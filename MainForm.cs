@@ -39,7 +39,7 @@ namespace Cronom_IAR
 
         private void ConfigurarFormulario()
         {
-            Text = "Control de Proyección";
+            Text = "IAR | Control";
             Size = new Size(1000, 720);
             MinimumSize = new Size(780, 550);
             BackColor = Theme.BgMain;
@@ -130,7 +130,7 @@ namespace Cronom_IAR
             previewFrame.Controls.Add(lblPreview);
             previewContainer.Controls.Add(previewFrame);
 
-            // CONTROLES INFERIORES
+    
             panelControls = new Panel
             {
                 Dock = DockStyle.Bottom,
@@ -301,11 +301,22 @@ namespace Cronom_IAR
             if (modoActual == Modo.Temporizador && corriendo)
             {
                 tiempoRestante = tiempoRestante.Add(TimeSpan.FromMilliseconds(-100));
+
+                // Si llega a cero, sigue restando (se vuelve negativo para el tiempo extra)
                 if (tiempoRestante <= TimeSpan.Zero)
                 {
-                    tiempoRestante = TimeSpan.Zero;
-                    corriendo = false;
-                    timer.Stop();
+                    // Si está en tiempo extra (negativo), hacemos que parpadee y suene
+                    if (tiempoRestante.TotalSeconds <= 0 && tiempoRestante.TotalSeconds > -2)
+                    {
+                        // Parpadeo beep
+                        Console.Beep(1000, 200);
+
+                        // Hacemos que parpadee la pantalla de proyección alternando el color
+                        if (proyeccion != null && !proyeccion.IsDisposed)
+                        {
+                            proyeccion.MostrarTiempo("00:00", Color.Red);
+                        }
+                    }
                 }
                 ActualizarPreview();
             }
@@ -440,9 +451,19 @@ namespace Cronom_IAR
 
             if (modoActual == Modo.Temporizador)
             {
-                texto = FormatTime(tiempoRestante);
-                if (tiempoRestante.TotalSeconds <= 60) color = Theme.Danger;
-                else if (tiempoRestante.TotalSeconds <= 300) color = Theme.Warning;
+                if (tiempoRestante.TotalSeconds < 0)
+                {
+                    // Tiempo extra (Overtime)
+                    TimeSpan overtime = tiempoRestante.Negate();
+                    texto = "+" + FormatTime(overtime);
+                    color = Theme.Danger; // Rojo
+                }
+                else
+                {
+                    texto = FormatTime(tiempoRestante);
+                    if (tiempoRestante.TotalSeconds <= 60) color = Theme.Danger;
+                    else if (tiempoRestante.TotalSeconds <= 300) color = Theme.Warning;
+                }
             }
             else if (modoActual == Modo.Cronometro)
             {
@@ -552,6 +573,41 @@ namespace Cronom_IAR
                 proyeccion.MostrarTiempo("00:00", Color.White);
             }
         }
+        //Atajos de teclado
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            //Barra espaciadora: Iniciar o Pausar
+            if (keyData == Keys.Space)
+            {
+                if (modoActual == Modo.Temporizador || modoActual == Modo.Cronometro)
+                {
+                    if (corriendo) Pausar();
+                    else Iniciar();
+                    return true; 
+                }
+            }
+            //Tecla R: Reiniciar
+            else if (keyData == Keys.R)
+            {
+                if (modoActual == Modo.Temporizador || modoActual == Modo.Cronometro)
+                {
+                    Reiniciar();
+                    return true;
+                }
+            }
+            // Flechas: Arriba para sumar 1 y abajo para sumar 5 minutos
+            else if (keyData == Keys.Up && modoActual == Modo.Temporizador)
+            {
+                SumarTiempo(1);
+                return true;
+            }
+            else if (keyData == Keys.Down && modoActual == Modo.Temporizador)
+            {
+                SumarTiempo(5);
+                return true;
+            }
 
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
     }
-}
+} 

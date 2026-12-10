@@ -23,19 +23,20 @@ namespace Cronom_IAR
             var segunda = Screen.AllScreens.FirstOrDefault(s => !s.Primary);
             if (segunda != null)
             {
-                // Si hay segunda pantalla, fullscreen total sin bordes
+ 
                 Bounds = segunda.Bounds;
                 FormBorderStyle = FormBorderStyle.None;
             }
             else
             {
-                // Modo prueba: ajustado al 60% de la pantalla para que no se salga
+                //Modo prueba: 60% de la pantalla para que no se salga.
                 int w = (int)(Screen.PrimaryScreen.Bounds.Width * 0.6);
                 int h = (int)(Screen.PrimaryScreen.Bounds.Height * 0.6);
                 Size = new Size(w, h);
                 StartPosition = FormStartPosition.CenterScreen;
-                FormBorderStyle = FormBorderStyle.Sizable; // Permite redimensionar
-                Text = "Proyección (modo prueba)";
+                FormBorderStyle = FormBorderStyle.Sizable; //Permite redimensionar.
+                Text = "IAR | Pantalla";
+
             }
 
             lblTime = new Label
@@ -58,21 +59,21 @@ namespace Cronom_IAR
                 Font = new Font("Segoe UI", 60, FontStyle.Bold),
                 ReadOnly = true,
                 Visible = false,
-                ScrollBars = RichTextBoxScrollBars.Vertical // Para textos largos
+                ScrollBars = RichTextBoxScrollBars.Vertical 
             };
             Controls.Add(rtbMessage);
         }
 
-        // Método inteligente que ajusta la letra
+
         private void AjustarFuenteTiempo()
         {
             if (lblTime.Width == 0 || lblTime.Height == 0) return;
 
-            float fontSize = 150f; // Empezamos grande
+            float fontSize = 150f; 
             Font testFont = new Font("Segoe UI", fontSize, FontStyle.Bold);
             Size proposedSize = TextRenderer.MeasureText(lblTime.Text, testFont);
 
-            // Mientras el texto sea más ancho que el 90% de la pantalla, achicamos la letra
+
             while (proposedSize.Width > (lblTime.Width * 0.9) && fontSize > 20)
             {
                 fontSize -= 5;
@@ -89,7 +90,7 @@ namespace Cronom_IAR
             rtbMessage.Visible = false;
             lblTime.Text = texto;
             lblTime.ForeColor = color;
-            AjustarFuenteTiempo(); // Ajustamos la letra cada vez que cambia el texto
+            AjustarFuenteTiempo(); 
         }
 
         public void MostrarMensaje(string texto, Color colorTexto, Color colorFondo, int tamañoFuente, HorizontalAlignment alineacion)
@@ -107,7 +108,7 @@ namespace Cronom_IAR
             rtbMessage.DeselectAll();
         }
 
-        // Si el usuario cambia el tamaño de la ventana, reajustamos la letra
+
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
