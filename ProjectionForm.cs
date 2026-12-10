@@ -13,6 +13,7 @@ namespace Cronom_IAR
         public ProjectionForm()
         {
             ConfigurarVentana();
+            DoubleBuffered = true;
         }
 
         private void ConfigurarVentana()
@@ -23,7 +24,6 @@ namespace Cronom_IAR
             var segunda = Screen.AllScreens.FirstOrDefault(s => !s.Primary);
             if (segunda != null)
             {
- 
                 Bounds = segunda.Bounds;
                 FormBorderStyle = FormBorderStyle.None;
             }
@@ -36,7 +36,6 @@ namespace Cronom_IAR
                 StartPosition = FormStartPosition.CenterScreen;
                 FormBorderStyle = FormBorderStyle.Sizable; //Permite redimensionar.
                 Text = "IAR | Pantalla";
-
             }
 
             lblTime = new Label
@@ -59,27 +58,26 @@ namespace Cronom_IAR
                 Font = new Font("Segoe UI", 60, FontStyle.Bold),
                 ReadOnly = true,
                 Visible = false,
-                ScrollBars = RichTextBoxScrollBars.Vertical 
+                ScrollBars = RichTextBoxScrollBars.Vertical
             };
             Controls.Add(rtbMessage);
         }
-
 
         private void AjustarFuenteTiempo()
         {
             if (lblTime.Width == 0 || lblTime.Height == 0) return;
 
-            float fontSize = 150f; 
+            string maxText = "00:00:00";
+            float fontSize = 150f;
             Font testFont = new Font("Segoe UI", fontSize, FontStyle.Bold);
-            Size proposedSize = TextRenderer.MeasureText(lblTime.Text, testFont);
-
+            Size proposedSize = TextRenderer.MeasureText(maxText, testFont);
 
             while (proposedSize.Width > (lblTime.Width * 0.9) && fontSize > 20)
             {
                 fontSize -= 5;
                 testFont.Dispose();
                 testFont = new Font("Segoe UI", fontSize, FontStyle.Bold);
-                proposedSize = TextRenderer.MeasureText(lblTime.Text, testFont);
+                proposedSize = TextRenderer.MeasureText(maxText, testFont);
             }
             lblTime.Font = testFont;
         }
@@ -88,9 +86,16 @@ namespace Cronom_IAR
         {
             lblTime.Visible = true;
             rtbMessage.Visible = false;
-            lblTime.Text = texto;
-            lblTime.ForeColor = color;
-            AjustarFuenteTiempo(); 
+
+            if (lblTime.Text != texto)
+            {
+                lblTime.Text = texto;
+            }
+
+            if (lblTime.ForeColor != color)
+            {
+                lblTime.ForeColor = color;
+            }
         }
 
         public void MostrarMensaje(string texto, Color colorTexto, Color colorFondo, int tamañoFuente, HorizontalAlignment alineacion)
@@ -107,7 +112,6 @@ namespace Cronom_IAR
             rtbMessage.SelectionAlignment = alineacion;
             rtbMessage.DeselectAll();
         }
-
 
         protected override void OnResize(EventArgs e)
         {
